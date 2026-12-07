@@ -45,7 +45,9 @@ merge major patch
 expect 1.0.0
 git tag -a v1.0.0 -m v1.0.0
 author='dependabot[bot]' merge major dependencies
-expect 1.1.0                   # dependabot's major label doesn't count
+expect 1.0.1                   # dependabot: always patch, whatever its labels
+author='dependabot[bot]' merge dependencies
+expect 1.0.1
 author='dependabot[bot]' merge major patch
-expect 1.1.0
+expect 1.0.1
 echo "release-version: ok"
