@@ -112,4 +112,6 @@ Build the package:
 
    ./scripts/build-deb.sh
 
+It prints the path of the package it built, under ``dist/deb/``.
+
 For operations and troubleshooting, see :doc:`operations` and :doc:`troubleshooting`.
