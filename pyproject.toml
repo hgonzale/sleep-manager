@@ -73,10 +73,6 @@ Homepage = "https://honkeandpastrami.github.io/sleep-manager"
 Repository = "https://github.com/honkeandpastrami/sleep-manager"
 Bug-Tracker = "https://github.com/honkeandpastrami/sleep-manager/issues"
 
-[tool.setuptools_scm]
-version_scheme = "release-branch-semver"
-local_scheme = "no-local-version"
-
 [tool.hatch.version]
 source = "vcs"
 tag-pattern = "^v(?P<version>\\d+\\.\\d+\\.\\d+)$"

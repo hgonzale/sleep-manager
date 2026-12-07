@@ -1,0 +1,22 @@
+# The workflows' actions are pinned to commit hashes, so nobody can swap the
+# code behind a tag; Dependabot proposes the new hashes. One pull request a
+# week per ecosystem, labelled `patch` so merging it is a patch release
+# (AGENTS.md, "Releases").
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: [dependencies, patch]
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      uv:
+        patterns: ["*"]
+    labels: [dependencies, patch]

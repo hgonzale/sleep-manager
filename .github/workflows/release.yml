@@ -1,0 +1,64 @@
+# Every merge to main is a release (AGENTS.md, "Releases"): it picks the next
+# version from the merged pull requests' labels (scripts/release-version), tags
+# the merge commit vX.Y.Z, builds the Debian package, smoke-tests it, creates a
+# GitHub Release with the .deb attached, and has honkeandpastrami/debian-repo
+# publish it. Nothing in the repo holds the version: every build takes it from
+# the tag (scripts/version, hatch-vcs).
+# The tag is pushed only once everything is built and tested, so a failed run
+# leaves nothing behind, and running it again picks the same version.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Pick the version and tag it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(scripts/release-version)
+          if [ -z "$(git tag --points-at HEAD --list "v$version")" ]; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git tag -a "v$version" -m "v$version"
+          fi
+          test "$(scripts/version)" = "$version" ||
+              { echo "scripts/version says $(scripts/version), not $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debhelper-compat rsync dpkg-dev build-essential python3-hatchling python3-hatch-vcs
+      - name: Build and smoke-test the Debian package
+        run: |
+          deb=$(scripts/build-deb.sh)
+          test "$deb" = "dist/deb/sleep-manager_${VERSION}_all.deb"
+          scripts/tests/deb-smoke.sh "$deb"
+      - name: Push the tag
+        run: git push origin "v$VERSION"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v$VERSION" dist/deb/*.deb --verify-tag --generate-notes \
+              --title "Sleep Manager $VERSION"
+      # debian-repo rebuilds the apt repository from releases, this one included.
+      - name: Update the apt repository
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PUBLISH_TOKEN }}
+        run: gh api repos/honkeandpastrami/debian-repo/dispatches -f event_type=release

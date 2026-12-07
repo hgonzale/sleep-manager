@@ -1,12 +1,16 @@
 #!/bin/bash
+# build-deb.sh: the Debian package, dist/deb/sleep-manager_VERSION_all.deb.
+#
+#   scripts/build-deb.sh
+#
+# Prints the package's path. The version comes from git tags (setuptools_scm,
+# as hatch-vcs gives the Python package): X.Y.Z on a release tag, X.Y.(Z+1).devN
+# after one. A native package's version can't hold scripts/version's "-dev".
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-
-if [[ -n "${GITHUB_REF:-}" && "$GITHUB_REF" == refs/tags/v* ]]; then
-    export HATCH_VCS_VERSION="${GITHUB_REF#refs/tags/v}"
-fi
 
 version=$(cd "$PROJECT_DIR" && python3 - <<'PY'
 from setuptools_scm import get_version
@@ -47,7 +51,7 @@ EOF_CHANGELOG
 
 (
     cd "$PROJECT_DIR"
-    dpkg-buildpackage -b -us -uc
+    dpkg-buildpackage -b -us -uc >&2
 )
 
 built_deb=$(find "$PROJECT_DIR/.." -maxdepth 1 -type f -name "sleep-manager_${version}_all.deb" -print 2>/dev/null | head -n1 || true)
@@ -58,4 +62,4 @@ fi
 
 cp "$built_deb" "$PROJECT_DIR/dist/deb/"
 
-echo "Built: $PROJECT_DIR/dist/deb/$(basename "$built_deb")"
+echo "dist/deb/$(basename "$built_deb")"

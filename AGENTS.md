@@ -56,6 +56,10 @@ All operational endpoints require `X-API-Key` matching `common.api_key`. Only `G
 
 Short and factual. One to two sentences per change. No filler or marketing language.
 
+## Releases
+
+Every merge to `main` is a release (`.github/workflows/release.yml`). The version lives only in git tags `vX.Y.Z`; nothing in the repo holds it. The merged pull request's label picks the bump: none → minor, `patch` → patch, `major` → major. Pull requests are squash-merged, so the title becomes the commit subject and the release-notes entry.
+
 ## Tooling
 
 - Python 3.11+, uv
