@@ -5,7 +5,7 @@ Maintainer: Sleep Manager Maintainers <ops@example.com>
 Build-Depends: debhelper-compat (= 13),
                dh-python,
                pybuild-plugin-pyproject,
-               python3-all,
+               python3,
                python3-hatchling,
                python3-hatch-vcs
 Standards-Version: 4.6.2
