@@ -22,7 +22,7 @@ sudo apt update && sudo apt install sleep-manager
 
 ## Documentation
 
-Full installation, configuration, operations, troubleshooting, and API docs: [https://hgonzale.github.io/sleep-manager/](https://hgonzale.github.io/sleep-manager/)
+Full installation, configuration, operations, troubleshooting, and API docs: [https://honkeandpastrami.github.io/sleep-manager/](https://honkeandpastrami.github.io/sleep-manager/)
 
 ## HomeKit Integration
 

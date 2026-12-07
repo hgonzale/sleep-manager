@@ -5,7 +5,7 @@ Maintainer: Sleep Manager Maintainers <ops@example.com>
 Build-Depends: debhelper-compat (= 13), rsync, build-essential, python3-hatchling, python3-hatch-vcs
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
-Homepage: https://hgonzale.github.io/sleep-manager/
+Homepage: https://honkeandpastrami.github.io/sleep-manager/
 
 Package: sleep-manager
 Architecture: all
