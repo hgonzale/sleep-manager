@@ -4,7 +4,7 @@ Installation
 Prerequisites
 -------------
 
-* Debian 12 (Bookworm) or compatible Linux distribution with systemd
+* Debian 12 (bookworm) or 13 (trixie), or another Linux distribution with systemd
 * Python 3.11+
 * Root/sudo access on both machines
 * Wake-on-LAN capable NIC on the sleeper machine
@@ -22,6 +22,9 @@ Add the `honkeandpastrami apt repository <https://github.com/honkeandpastrami/de
      | sudo tee /etc/apt/sources.list.d/honkeandpastrami.sources
    sudo apt update && sudo apt install sleep-manager
 
+The package's Python dependencies (``python3-flask``, ``python3-requests``,
+``gunicorn``) come from Debian; installing it downloads nothing from PyPI.
+
 Edit the config file (see :doc:`configuration` for all options):
 
 .. code-block:: bash
@@ -38,12 +41,15 @@ Start and enable the service:
 Manual Installation
 -------------------
 
-Install Python and system dependencies:
+Without the Debian package, install with `uv <https://docs.astral.sh/uv/>`_
+into a virtual environment; uv fetches the Python dependencies from PyPI.
+
+Install system dependencies:
 
 .. code-block:: bash
 
    sudo apt update
-   sudo apt install python3 python3-venv python3-pip etherwake ethtool
+   sudo apt install etherwake ethtool
 
 Create the application user and directory:
 
@@ -52,19 +58,12 @@ Create the application user and directory:
    sudo mkdir -p /usr/lib/sleep-manager
    sudo useradd --system --user-group --shell /bin/false sleep-manager
 
-Copy application files:
+Create a virtual environment and install from a checkout of this repository:
 
 .. code-block:: bash
 
-   sudo cp -r . /usr/lib/sleep-manager/
-   sudo chown -R sleep-manager:sleep-manager /usr/lib/sleep-manager
-
-Create a virtual environment and install:
-
-.. code-block:: bash
-
-   sudo -u sleep-manager python3 -m venv /usr/lib/sleep-manager/venv
-   sudo -u sleep-manager /usr/lib/sleep-manager/venv/bin/pip install -e /usr/lib/sleep-manager
+   sudo uv venv /usr/lib/sleep-manager/venv
+   sudo uv pip install --python /usr/lib/sleep-manager/venv .
 
 Install systemd services:
 
@@ -72,6 +71,24 @@ Install systemd services:
 
    sudo cp systemd/sleep-manager.service /etc/systemd/system/
    sudo cp systemd/sleep-manager-delay.service /etc/systemd/system/
+
+The unit runs Debian's ``/usr/bin/gunicorn``; point it at the venv's instead
+with a drop-in, ``/etc/systemd/system/sleep-manager.service.d/venv.conf``:
+
+.. code-block:: ini
+
+   [Service]
+   ExecStart=
+   ExecStart=/usr/lib/sleep-manager/venv/bin/gunicorn \
+       --bind unix:/run/sleep-manager/sleep-manager.sock \
+       --workers 1 \
+       --timeout 30 \
+       "sleep_manager:create_app()"
+
+Then enable it:
+
+.. code-block:: bash
+
    sudo systemctl daemon-reload
    sudo systemctl enable sleep-manager
 
@@ -99,17 +116,26 @@ Or manually with ethtool:
 Packaging (Build the .deb)
 --------------------------
 
-Install build dependencies:
+The release package is built on Debian 12 and installs on Debian 12 and 13.
+With docker, build it in a clean Debian 12 container, then install it and run
+the test suite against Debian's packages on each release:
+
+.. code-block:: bash
+
+   deb=$(scripts/in-debian.sh bookworm scripts/debian-build.sh)
+   scripts/in-debian.sh bookworm scripts/debian-test.sh "$deb"
+   scripts/in-debian.sh trixie scripts/debian-test.sh "$deb"
+
+``debian-test.sh`` changes the container it runs in (it installs packages and
+writes ``/etc``), so run it only through ``in-debian.sh``.
+
+To build directly on a Debian machine, install the build dependencies from
+``debian/control`` and build:
 
 .. code-block:: bash
 
    sudo apt update
-   sudo apt install build-essential debhelper-compat rsync dpkg-dev python3-hatchling python3-hatch-vcs
-
-Build the package:
-
-.. code-block:: bash
-
+   sudo apt build-dep ./
    ./scripts/build-deb.sh
 
 For operations and troubleshooting, see :doc:`operations` and :doc:`troubleshooting`.

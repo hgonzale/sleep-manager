@@ -5,20 +5,12 @@ if ! id sleep-manager >/dev/null 2>&1; then
     useradd --system --user-group --shell /bin/false --home-dir /usr/lib/sleep-manager sleep-manager
 fi
 
-version_arg="$(dpkg-query -W -f='${Version}' sleep-manager 2>/dev/null || true)"
-if [ -z "$version_arg" ]; then
-    version_arg="${2:-}"
-fi
-version_arg="${version_arg#*:}"
-version_arg="${version_arg%%-*}"
-if [ -n "$version_arg" ]; then
-    export HATCH_VCS_VERSION="$version_arg"
-    export SETUPTOOLS_SCM_PRETEND_VERSION="$version_arg"
-fi
-
 mkdir -p /etc/sleep-manager
-chown -R sleep-manager:sleep-manager /usr/lib/sleep-manager
 chmod 755 /usr/lib/sleep-manager
+
+# Versions before the switch to Debian's Python packages ran from a venv that
+# postinst created with pip; nothing uses it now.
+rm -rf /usr/lib/sleep-manager/venv
 
 needs_reenable=0
 for unit in sleep-manager.service sleep-manager-sleeper.service sleep-manager-waker.service sleep-manager-delay.service; do
@@ -139,17 +131,6 @@ if [ -f /etc/sudoers.d/sleep-manager ]; then
     chown root:root /etc/sudoers.d/sleep-manager
     chmod 0440 /etc/sudoers.d/sleep-manager
 fi
-
-if [ ! -d /usr/lib/sleep-manager/venv ]; then
-    python3 -m venv /usr/lib/sleep-manager/venv
-fi
-
-chown -R sleep-manager:sleep-manager /usr/lib/sleep-manager/venv
-
-/usr/lib/sleep-manager/venv/bin/pip install --upgrade pip
-/usr/lib/sleep-manager/venv/bin/pip install --no-deps -r /usr/lib/sleep-manager/requirements.txt
-/usr/lib/sleep-manager/venv/bin/pip install --upgrade hatchling hatch-vcs
-/usr/lib/sleep-manager/venv/bin/pip install --no-deps --no-build-isolation /usr/lib/sleep-manager
 
 # Install Homebridge plugin if npm is available (Homebridge is optional)
 plugin_src="/usr/lib/sleep-manager/homebridge-sleep-manager"

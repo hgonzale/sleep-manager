@@ -10,7 +10,7 @@ Group=sleep-manager
 WorkingDirectory=/usr/lib/sleep-manager
 RuntimeDirectory=sleep-manager
 RuntimeDirectoryMode=0755
-ExecStart=/usr/lib/sleep-manager/venv/bin/gunicorn \
+ExecStart=/usr/bin/gunicorn \
     --bind unix:/run/sleep-manager/sleep-manager.sock \
     --workers 1 \
     --timeout 30 \
@@ -26,7 +26,7 @@ TimeoutStopSec=10
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/usr/lib/sleep-manager /run/sleep-manager
+ReadWritePaths=/run/sleep-manager
 
 [Install]
 WantedBy=multi-user.target

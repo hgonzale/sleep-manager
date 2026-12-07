@@ -12,8 +12,11 @@ updates:
       actions:
         patterns: ["*"]
     labels: [dependencies, patch]
+  # Only uv.lock: the floors in pyproject.toml match Debian 12's packages,
+  # which the .deb depends on.
   - package-ecosystem: uv
     directory: /
+    versioning-strategy: lockfile-only
     schedule:
       interval: weekly
     groups:

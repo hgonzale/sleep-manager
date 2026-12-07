@@ -40,15 +40,15 @@ jobs:
           test "$(scripts/version)" = "$version" ||
               { echo "scripts/version says $(scripts/version), not $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Install build dependencies
+      - name: Build the Debian package on Debian 12
         run: |
-          sudo apt-get update
-          sudo apt-get install -y debhelper-compat rsync dpkg-dev build-essential python3-hatchling python3-hatch-vcs
-      - name: Build and smoke-test the Debian package
-        run: |
-          deb=$(scripts/build-deb.sh)
+          deb=$(scripts/in-debian.sh bookworm scripts/debian-build.sh)
           test "$deb" = "dist/deb/sleep-manager_${VERSION}_all.deb"
-          scripts/tests/deb-smoke.sh "$deb"
+          echo "DEB=$deb" >> "$GITHUB_ENV"
+      - name: Install and test on Debian 12
+        run: scripts/in-debian.sh bookworm scripts/debian-test.sh "$DEB"
+      - name: Install and test on Debian 13
+        run: scripts/in-debian.sh trixie scripts/debian-test.sh "$DEB"
       - name: Push the tag
         run: git push origin "v$VERSION"
       - name: Create the release

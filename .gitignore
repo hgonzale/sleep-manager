@@ -33,6 +33,19 @@ var/
 .installed.cfg
 *.egg
 
+# Debian package build (scripts/build-deb.sh)
+debian/changelog
+debian/files
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/*.substvars
+debian/*.debhelper.log
+debian/*.postinst.debhelper
+debian/*.postrm.debhelper
+debian/*.prerm.debhelper
+debian/sleep-manager/
+.pybuild/
+
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt

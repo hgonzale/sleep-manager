@@ -1,65 +1,48 @@
 #!/usr/bin/make -f
 
+include /usr/share/dpkg/pkg-info.mk
+
+# The Python package takes its version from git tags (hatch-vcs); build-deb.sh
+# writes the same version into debian/changelog.
+export SETUPTOOLS_SCM_PRETEND_VERSION = $(DEB_VERSION_UPSTREAM)
+export PYBUILD_NAME = sleep-manager
+
 %:
-	dh $@
+	dh $@ --with python3 --buildsystem=pybuild
 
-override_dh_auto_build:
-	:
-
+# Tests run in CI against the Debian packages of each supported release.
 override_dh_auto_test:
 	:
 
 override_dh_auto_install:
-	# Stage application files under /usr/lib/sleep-manager
+	dh_auto_install
+
+	# Config migration helpers, run by postinst
+	install -D -m 0755 scripts/migrate_config.py \
+	  debian/sleep-manager/usr/lib/sleep-manager/scripts/migrate_config.py
+	install -D -m 0755 scripts/migrate_toml_config.py \
+	  debian/sleep-manager/usr/lib/sleep-manager/scripts/migrate_toml_config.py
+
+	# Homebridge plugin source, installed by postinst when Homebridge is present
 	mkdir -p debian/sleep-manager/usr/lib/sleep-manager
-	rsync -a \
-	  --exclude '.git' \
-	  --exclude '.github' \
-	  --exclude '.venv' \
-	  --exclude '.vscode' \
-	  --exclude 'AGENTS.md' \
-	  --exclude 'build' \
-	  --exclude 'config' \
-	  --exclude 'docs' \
-	  --exclude '.claude' \
-	  --exclude 'systemd/' \
-	  --exclude 'tests' \
-	  --exclude 'tox.ini' \
-	  --exclude 'uv.lock' \
-	  --exclude 'nginx/' \
-	  --exclude '__pycache__' \
-	  --exclude '*.pyc' \
-	  --exclude 'debian' \
-	  --exclude 'dist' \
-	  ./ debian/sleep-manager/usr/lib/sleep-manager/
+	cp -r homebridge-sleep-manager debian/sleep-manager/usr/lib/sleep-manager/
 
 	# Sudoers
-	mkdir -p debian/sleep-manager/etc/sudoers.d
-	install -m 0440 debian/sleep-manager.sudoers \
+	install -D -m 0440 debian/sleep-manager.sudoers \
 	  debian/sleep-manager/etc/sudoers.d/sleep-manager
 
 	# Config
-	mkdir -p debian/sleep-manager/etc/sleep-manager
-	if [ -f config/sleep-manager-config.toml.example ]; then \
-	  install -m 0644 config/sleep-manager-config.toml.example \
-	    debian/sleep-manager/etc/sleep-manager/sleep-manager-config.toml; \
-	fi
+	install -D -m 0644 config/sleep-manager-config.toml.example \
+	  debian/sleep-manager/etc/sleep-manager/sleep-manager-config.toml
 
 	# Systemd units
-	mkdir -p debian/sleep-manager/lib/systemd/system
-	install -m 0644 systemd/sleep-manager.service \
+	install -D -m 0644 systemd/sleep-manager.service \
 	  debian/sleep-manager/lib/systemd/system/sleep-manager.service
-	install -m 0644 systemd/sleep-manager-delay.service \
+	install -D -m 0644 systemd/sleep-manager-delay.service \
 	  debian/sleep-manager/lib/systemd/system/sleep-manager-delay.service
 
-	# Config migration helper
-	mkdir -p debian/sleep-manager/usr/lib/sleep-manager/scripts
-	install -m 0755 scripts/migrate_config.py \
-	  debian/sleep-manager/usr/lib/sleep-manager/scripts/migrate_config.py
-
 	# nginx site config
-	mkdir -p debian/sleep-manager/etc/nginx/sites-available
-	install -m 0644 nginx/sleep-manager \
+	install -D -m 0644 nginx/sleep-manager \
 	  debian/sleep-manager/etc/nginx/sites-available/sleep-manager
 
 override_dh_fixperms:
