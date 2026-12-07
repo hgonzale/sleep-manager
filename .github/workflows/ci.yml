@@ -42,7 +42,7 @@ jobs:
           touches() { grep -qE "^(\.github/workflows/ci\.yml|$1)" <<< "$files" && echo true || echo false; }
           {
               echo "python=$(touches 'sleep_manager/|tests/|scripts/|config/|pyproject\.toml$|uv\.lock$|tox\.ini$')"
-              echo "deb=$(touches 'sleep_manager/|scripts/|config/|debian/|systemd/|nginx/|homebridge-sleep-manager/|pyproject\.toml$|requirements\.txt$')"
+              echo "deb=$(touches 'sleep_manager/|tests/|scripts/|config/|debian/|systemd/|nginx/|homebridge-sleep-manager/|pyproject\.toml$')"
           } >> "$GITHUB_OUTPUT"
 
   # The Python package: tests, lint, types, gunicorn smoke tests (tox), and the
@@ -63,7 +63,8 @@ jobs:
           shellcheck scripts/version scripts/release-version scripts/tests/release-version.sh
           scripts/tests/release-version.sh
 
-  # The Debian package, as the release builds it, installed on the runner.
+  # The Debian package, as the release builds it on Debian 12, installed and
+  # tested against Debian's Python packages on Debian 12 and 13.
   deb:
     needs: changes
     if: needs.changes.outputs.deb == 'true'
@@ -72,11 +73,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y debhelper-compat rsync dpkg-dev build-essential python3-hatchling python3-hatch-vcs
-      - run: scripts/tests/deb-smoke.sh "$(scripts/build-deb.sh)"
+      - name: Build on Debian 12
+        run: echo "DEB=$(scripts/in-debian.sh bookworm scripts/debian-build.sh)" >> "$GITHUB_ENV"
+      - name: Install and test on Debian 12
+        run: scripts/in-debian.sh bookworm scripts/debian-test.sh "$DEB"
+      - name: Install and test on Debian 13
+        run: scripts/in-debian.sh trixie scripts/debian-test.sh "$DEB"
 
   # The one required check: every job above succeeded or was skipped (its area
   # didn't change). Runs even when one failed, so a failure blocks the merge

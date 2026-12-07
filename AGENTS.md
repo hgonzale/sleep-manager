@@ -49,8 +49,13 @@ All operational endpoints require `X-API-Key` matching `common.api_key`. Only `G
 - Unit tests: `@pytest.mark.unit` in `test_sleeper.py`, `test_waker.py`, and others.
 - Integration tests: `@pytest.mark.integration` in `test_integration.py`.
 - Run all: `uv run tox -e test` | unit only: `uv run pytest -m unit`
-- After changing dependencies in `pyproject.toml`, regenerate `uv.lock` and `requirements.txt` with `uv run tox -e deps` (do not run `uv lock` directly)
+- After changing dependencies in `pyproject.toml`, regenerate `uv.lock` with `uv run tox -e deps` (do not run `uv lock` directly)
+- Debian packages: `scripts/in-debian.sh bookworm scripts/debian-build.sh` builds the .deb; `scripts/in-debian.sh {bookworm,trixie} scripts/debian-test.sh DEB` installs it and runs the tests against Debian's Python packages (needs docker)
 - Coverage threshold: 85%
+
+## Dependencies
+
+The .deb installs nothing from PyPI: its Python dependencies are Debian packages (`python3-flask`, `python3-requests`, `gunicorn`), and it is built with dh-python on Debian 12 and installed on Debian 12 and 13. uv remains the development and non-Debian install path. Runtime and build-system floors in `pyproject.toml` must not exceed Debian 12's package versions; a new runtime dependency needs a Debian package on both releases and an entry in `debian/control`.
 
 ## Commit messages and release notes
 
