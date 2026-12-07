@@ -69,9 +69,9 @@ docs = [
 sleep-manager = "sleep_manager:create_app"
 
 [project.urls]
-Homepage = "https://hgonzale.github.io/sleep-manager"
-Repository = "https://github.com/hgonzale/sleep-manager"
-Bug-Tracker = "https://github.com/hgonzale/sleep-manager/issues"
+Homepage = "https://honkeandpastrami.github.io/sleep-manager"
+Repository = "https://github.com/honkeandpastrami/sleep-manager"
+Bug-Tracker = "https://github.com/honkeandpastrami/sleep-manager/issues"
 
 [tool.setuptools_scm]
 version_scheme = "release-branch-semver"
