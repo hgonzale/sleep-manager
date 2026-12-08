@@ -58,7 +58,7 @@ Short and factual. One to two sentences per change. No filler or marketing langu
 
 ## Releases
 
-Every merge to `main` is a release (`.github/workflows/release.yml`). The version lives only in git tags `vX.Y.Z`; nothing in the repo holds it. The merged pull request's label picks the bump: none → minor, `patch` → patch, `major` → major. Pull requests are squash-merged, so the title becomes the commit subject and the release-notes entry.
+Every merge to `main` is a release (`.github/workflows/release.yml`). The version lives only in git tags `vX.Y.Z`; nothing in the repo holds it. The merged pull request's label picks the bump: none → minor, `patch` → patch, `major` → major. Dependabot's pull requests are always a patch, whatever their labels. Pull requests are squash-merged, so the title becomes the commit subject and the release-notes entry.
 
 ## Tooling
 
