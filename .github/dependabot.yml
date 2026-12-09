@@ -1,13 +1,9 @@
 # The workflows' actions are pinned to commit hashes, so nobody can swap the
 # code behind a tag; Dependabot proposes the new hashes. Every pull request is
-# labelled `patch` so merging it is a patch release (AGENTS.md, "Releases").
-# Dependabot adds `major`, `minor` or `patch` to a pull request by itself when the
-# repository has all three labels, unless it has a `skip-release` label: this one
-# has, so only the labels below are set. The release counts Dependabot's pull
-# requests as a patch whatever their labels anyway.
-# Weekly on Fridays, one grouped pull request per ecosystem. Dependabot
-# security updates (repository settings) open theirs as soon as GitHub raises
-# an alert.
+# labelled `release:patch` so merging it is a patch release (AGENTS.md, "Releases").
+# Weekly on Fridays, per ecosystem: one grouped pull request for the minor and
+# patch updates, and one pull request per major update. Dependabot security
+# updates (repository settings) open theirs as soon as GitHub raises an alert.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -18,7 +14,8 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-    labels: [dependencies, patch]
+        update-types: [minor, patch]
+    labels: [dependencies, "release:patch"]
   # Only uv.lock: the floors in pyproject.toml match Debian 12's packages,
   # which the .deb depends on.
   - package-ecosystem: uv
@@ -30,4 +27,5 @@ updates:
     groups:
       uv:
         patterns: ["*"]
-    labels: [dependencies, patch]
+        update-types: [minor, patch]
+    labels: [dependencies, "release:patch"]
